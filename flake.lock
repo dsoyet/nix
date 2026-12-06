@@ -64,7 +64,8 @@
         "home-manager": "home-manager",
         "nixpkgs": "nixpkgs",
         "tianqin-mcp-src": "tianqin-mcp-src",
-        "sops-nix": "sops-nix"
+        "sops-nix": "sops-nix",
+        "wechat-service": "wechat-service"
       }
     },
     "tianqin-mcp-src": {
@@ -103,6 +104,27 @@
         "owner": "Mic92",
         "repo": "sops-nix",
         "rev": "d797e27c9d03344ffafabb8552549441517b04df",
+        "type": "github"
+      }
+    },
+    "wechat-service": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1796564521,
+        "narHash": "sha256-vbIHmKZua9TX3M13T9Tm7W+qoTxtGBBDlycgW6WSJTk=",
+        "owner": "dsoyet",
+        "repo": "wechat",
+        "rev": "8949b5ca1f5a4a215197b3a2739a70cce98de53d",
+        "type": "github"
+      },
+      "original": {
+        "owner": "dsoyet",
+        "repo": "wechat",
+        "rev": "8949b5ca1f5a4a215197b3a2739a70cce98de53d",
         "type": "github"
       }
     }

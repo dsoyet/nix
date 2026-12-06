@@ -13,6 +13,7 @@
     ../../modules/services/wg-portal.nix
     ./wg-portal-oidc.nix
     ../../modules/services/ossfs2.nix
+    ../../modules/services/wechat-service.nix
   ];
 
   system.stateVersion = "26.05";

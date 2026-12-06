@@ -15,6 +15,10 @@
       url = "github:Mic92/sops-nix/d797e27c9d03344ffafabb8552549441517b04df";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    wechat-service = {
+      url = "github:dsoyet/wechat/8949b5ca1f5a4a215197b3a2739a70cce98de53d";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     tianqin-mcp-src = {
       url = "git+ssh://git@github.com/dsoyet/tianqin-mcp.git?ref=main&rev=5ee764f0f780f7c6b7adfa6cc7e936b9ec94fe1f";
       flake = false;
