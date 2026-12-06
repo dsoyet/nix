@@ -7,7 +7,7 @@ creation_rules:
   - path_regex: ^secrets/common\.yaml$
     key_groups:
       - age: [*admin, *aliyun, *ovh]
-  - path_regex: ^secrets/aliyun\.yaml$
+  - path_regex: ^secrets/aliyun(-wg-portal)?\.yaml$
     key_groups:
       - age: [*admin, *aliyun]
   - path_regex: ^secrets/ovh\.yaml$

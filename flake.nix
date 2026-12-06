@@ -3,10 +3,9 @@
 
   inputs = {
     nixpkgs.url = "github:nixos/nixpkgs/nixos-26.11";
-    nixpkgs-aliyun.url = "github:nixos/nixpkgs/nixos-26.05";
     home-manager = {
-      url = "github:nix-community/home-manager/release-26.05";
-      inputs.nixpkgs.follows = "nixpkgs-aliyun";
+      url = "github:nix-community/home-manager/release-26.11";
+      inputs.nixpkgs.follows = "nixpkgs";
     };
     disko = {
       url = "github:nix-community/disko/v1.13.0";
@@ -17,17 +16,18 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     tianqin-mcp-src = {
-      url = "git+ssh://git@github.com/dsoyet/tianqin-mcp.git?ref=main&rev=3af439d184362b556e0e7b201b6a4c5631dbc47f";
+      url = "git+ssh://git@github.com/dsoyet/tianqin-mcp.git?ref=main&rev=5ee764f0f780f7c6b7adfa6cc7e936b9ec94fe1f";
       flake = false;
     };
   };
 
-  outputs = inputs@{ nixpkgs, nixpkgs-aliyun, disko, home-manager, sops-nix, ... }: {
+  outputs = inputs@{ nixpkgs, disko, home-manager, sops-nix, ... }: {
     nixosConfigurations = {
-      aliyun = nixpkgs-aliyun.lib.nixosSystem {
+      aliyun = nixpkgs.lib.nixosSystem {
         specialArgs = { inherit inputs; };
         modules = [
           ./hosts/aliyun
+          disko.nixosModules.disko
           sops-nix.nixosModules.sops
           home-manager.nixosModules.default
           {

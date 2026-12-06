@@ -1,24 +1,22 @@
 # 配置架构与迁移
 
+两台主机共享稳定版 NixOS 26.11 锁文件，版本由部署窗口分别选择。aliyun 保留 system.stateVersion 26.05 及 Home Manager 状态版本，便于恢复旧服务数据。ovh 保留 system.stateVersion 26.11 和现有运行代。
+
 | 项目 | aliyun | ovh |
 | --- | --- | --- |
-| 系统源码版本 | NixOS 26.05 `597283a`；Home Manager `4ce1902` | NixOS 26.11 `dd3cfca`；disko `de57087` |
-| `system.stateVersion` | `26.05` | `26.11` |
-| 引导与根盘 | UEFI、systemd-boot、现有 ext4 标签布局 | BIOS GRUB、GPT BIOS 引导分区与 ext4、现有 by-id 设备 |
-| 网络 | DHCP，WireGuard 在 `ens5` 做 NAT；延续云安全组边界 | systemd-networkd 和 DHCP，NixOS 防火墙开放 SSH |
-| 管理账户 | `share` 在 `wheel` 中，保留现有 SSH 公钥及 sudo 行为 | 同左；禁止 root、密码及交互式认证 SSH 登录 |
+| 引导与根盘 | UEFI、systemd-boot、GPT ESP 和 ext4 | BIOS GRUB、GPT BIOS 引导分区和 ext4 |
+| 网络 | DHCP、nftables、独立 WireGuard 私网与同接口转发 | systemd-networkd、DHCP 和 NixOS SSH 防火墙 |
+| 运行职责 | Caddy、Authelia、天勤 MCP、WireGuard Portal、Syncthing 和 OSS | 基础 SSH 管理，独立部署 |
 
-阿里云原工作区已更新到 26.11，生产主机仍使用 26.05。本仓库从运行主机的原锁文件保留 `nixpkgs` 和 Home Manager 版本，使提取与升级分开。OVH 保留既有工作区锁定的系统和 disko。天勤 MCP 保留原有私有仓库提交及源码 NAR 哈希，通过 GitHub SSH 读取。sops-nix 是新增的固定版本依赖。
+锁文件中的 nixpkgs 为 26.11 稳定分支的 dd3cfcafd。Home Manager 同步到 release-26.11，disko 与 sops-nix 使用当前可用版本。天勤源码更新至 5ee764f0，包的 FastMCP 接口继续使用同一 nixpkgs 中的 MCP SDK 1.x 维护线。已使用的 Caddy、Authelia 和 Syncthing 随稳定分支更新。
 
-阿里云主机继续运行 Caddy、Authelia 和独立的天勤 MCP 私有接口、公开探活及两分钟健康检查。Syncthing 使用 WireGuard 地址提供管理界面。OSSFS2 仍手动挂载到 `/storage`，命令从 SOPS 文件读取原有参数。OVH 入口保留现有安装得到的配置和分区声明，常规系统构建与激活不会调用 disko 分区动作。
+Portal 独占 WireGuard 接口及 peer。NixOS 管理进程、内核模块、nftables、OIDC 和密钥注入。新 VPN 默认只转发 10.203.47.0/24 网段内部流量；Syncthing 管理端口通过 WireGuard 防火墙范围访问。OSS 保留手动挂载。运行系统激活不会执行 disko 的分区动作。
 
-| 持久化位置 | 内容 |
+| 持久位置 | 内容 |
 | --- | --- |
-| `/var/www/dsoleaf`、`/var/lib/caddy` | 网站内容与 ACME/TLS 状态 |
-| `/var/lib/authelia-main` | SQLite、认证登记、通知及历史运维文件；数据库和 OIDC 凭据须配套恢复 |
-| `/var/lib/syncthing` | 设备身份、设置、同步状态及在其目录下配置的数据 |
-| `/var/lib/tianqin-mcp` | MCP 运行状态 |
-| `/storage` | 阿里云 OSS 挂载点，数据保存在对象存储 |
-| `/var/lib/sops-nix/key.txt`、`/etc/ssh` | 服务器专属 age 身份及 SSH 主机身份 |
-
-Authelia、天勤账号、WireGuard 私钥和 OSS 配置使用 `/run/secrets`。原引导阶段临时生成 Authelia 和 WireGuard 密钥的实现已由 SOPS 替代。原 WireGuard 客户端生成助手会向终端打印私钥，新增客户端应使用本机 WireGuard 客户端或安全凭据管理工具，并只将公钥加入服务器配置。系统不再设置对所有出站 SSH 主机转发 agent 或关闭主机校验。`nh clean` 保留，删除了指向旧配置树的默认 Flake 路径。阿里云保留 Home Manager，Bash 历史移到 XDG 状态目录，旧文件由维护者按需迁移。依赖旧目录的个性化别名、桌面、旧 OVH EFI 镜像和空的阿里云镜像模块未纳入。
+| /var/www/dsoleaf、/var/lib/caddy | 网站和 TLS 状态 |
+| /var/lib/authelia-main | SQLite、认证登记与通知，须与原加密凭据配套恢复 |
+| /var/lib/syncthing、/var/lib/tianqin-mcp | 配对、同步设置与 MCP 运行状态 |
+| /var/lib/wg-portal、/var/lib/wg-portal-backups | Portal SQLite 与 age 加密快照 |
+| /storage | OSS 手动挂载点 |
+| /var/lib/sops-nix/key.txt、/etc/ssh | 本机 age 身份和 SSH 主机身份 |

@@ -1,6 +1,13 @@
-{ config, pkgs, inputs, ... }:
+{ config, lib, pkgs, inputs, ... }:
 let
-  app = import "${inputs.tianqin-mcp-src}/deploy/package.nix" { inherit pkgs; };
+  upstream = import "${inputs.tianqin-mcp-src}/deploy/package.nix" { inherit pkgs; };
+  # Tianqin still imports FastMCP from the v1 SDK. Keep the compatible
+  # maintenance package from the same stable nixpkgs input.
+  app = upstream.overridePythonAttrs (old: {
+    dependencies = map (dep:
+      if lib.getName dep == "mcp" then pkgs.python313Packages.mcp_1 else dep
+    ) old.dependencies;
+  });
   credential = config.sops.secrets.tianqin-json.path;
 in {
   # systemd reads this as root and gives only the service its credential copy.

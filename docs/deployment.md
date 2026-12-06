@@ -23,6 +23,8 @@ sudo nixos-rebuild dry-activate --flake .#ovh
 
 每条命令只在其对应目标上执行。取得部署授权、确认 sops-nix 的本机 age 身份及检查 dry-activate 输出后，再按主机分别运行 `sudo nixos-rebuild switch --flake .#<host>`。建议先验证 OVH 的 SSH、网络和根盘，再验证阿里云 Caddy、Authelia 登录与 Discovery、天勤健康检查、WireGuard 和 Syncthing。检查前维持一条管理会话和云控制台恢复通道。
 
+本次阿里云从旧版配置迁移的首选流程见[全新安装](aliyun-install.md)。不要经旧 WireGuard SSH 会话直接替换网络。OVH 的实际部署需要单独授权。
+
 OSS 维持手动挂载。若需要重新挂载，按运维流程先确认 `/storage` 使用状态，再运行 `sudo mount-aliyun-oss`。它使用 `/run/secrets/ossfs2-config`，已挂载时直接返回。人工处理过去留在 `/etc/ossfs2.conf` 的明文前，请确认现有挂载与回滚依赖，并准备受控备份。
 
 构建结果可以验证配置及软件包闭包。实际激活、服务重启和 SSH 可达性仍需在已授权的部署中验证。

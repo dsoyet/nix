@@ -1,15 +1,17 @@
-{ lib, pkgs, ... }:
+{ config, lib, pkgs, ... }:
 
 {
   imports = [
     ../../modules/common/system.nix
     ../../modules/common/secrets.nix
     ./hardware-configuration.nix
+    ./disk-config.nix
     ../../modules/services/caddy.nix
     ../../modules/services/tianqin-mcp.nix
     ../../modules/services/tianqin-oidc.nix
     ../../modules/services/authelia.nix
-    ../../modules/services/wireguard.nix
+    ../../modules/services/wg-portal.nix
+    ./wg-portal-oidc.nix
     ../../modules/services/ossfs2.nix
   ];
 
@@ -21,7 +23,23 @@
   # --- 网络 ---
   networking.hostName = "aliyun";
   networking.useDHCP = lib.mkDefault true;
-  networking.firewall.enable = false;  # 用阿里云安全组, 关闭系统防火墙
+  networking.firewall.allowedTCPPorts = [ 22 80 443 22000 ];
+  networking.firewall.allowedUDPPorts = [ 22000 ];
+  networking.firewall.interfaces.${config.services.wg-portal-infra.interface} = {
+    allowedTCPPorts = [ 8384 ];
+    allowedUDPPorts = [ 21027 ];
+  };
+
+  services.wg-portal-infra = {
+    enable = true;
+    domain = "wg.dsoleaf.top";
+    oidcIssuer = "https://dsoleaf.top/auth";
+    secretFile = ../../secrets/aliyun-wg-portal.yaml;
+    backupRecipients = [
+      "age12msyf655uft3k9v4y4xsj2kz9we6du0zv98kdk89a7lp8y8jw5kqgw4h9m"
+      "age18hgpx7kkcjqyuva4gpyrdqy9k4jdaa3uxfllj3lc8e549v34ka8sfhecm4"
+    ];
+  };
 
   # --- cloud-init: 磁盘扩容 + 阿里云助手 ---
   services.cloud-init = {
@@ -41,8 +59,8 @@
   systemd.services.syncthing.serviceConfig.WorkingDirectory = "/var/lib/syncthing";
   services.syncthing = {
     enable = true;
-    openDefaultPorts = true; # Open ports in the firewall for Syncthing. (NOTE: this will not open syncthing gui port)
-    guiAddress = "192.168.64.1:8384"; # By default syncthing only listens to localhost
+    openDefaultPorts = false;
+    guiAddress = "0.0.0.0:8384";
     settings = {
       defaults.folder.path = "/var/lib/syncthing/data";
     };

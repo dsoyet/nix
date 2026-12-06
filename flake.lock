@@ -24,20 +24,20 @@
     "home-manager": {
       "inputs": {
         "nixpkgs": [
-          "nixpkgs-aliyun"
+          "nixpkgs"
         ]
       },
       "locked": {
-        "lastModified": 1784350909,
-        "narHash": "sha256-ZWyzLbS1yKUTeFJLmdVuWNnHttL333/ldJbEE+KzCrM=",
+        "lastModified": 1796531802,
+        "narHash": "sha256-+nReW9+RcOIYXKHUa+m5IqMbUGK+EZjpd1BUzhmW5b4=",
         "owner": "nix-community",
         "repo": "home-manager",
-        "rev": "4ce190229c73d44536caa7072f6308fb2d8feeb3",
+        "rev": "5c6bfac978daf0f4a5654229381c03e61343229e",
         "type": "github"
       },
       "original": {
         "owner": "nix-community",
-        "ref": "release-26.05",
+        "ref": "release-26.11",
         "repo": "home-manager",
         "type": "github"
       }
@@ -64,42 +64,25 @@
         "home-manager": "home-manager",
         "nixpkgs": "nixpkgs",
         "tianqin-mcp-src": "tianqin-mcp-src",
-        "sops-nix": "sops-nix",
-        "nixpkgs-aliyun": "nixpkgs-aliyun"
+        "sops-nix": "sops-nix"
       }
     },
     "tianqin-mcp-src": {
       "flake": false,
       "locked": {
-        "lastModified": 1796351641,
-        "narHash": "sha256-+PnXgP130YOh1jKSIKA+yfOjzqjJtK1FQGxIXVB9tNk=",
+        "lastModified": 1796352555,
+        "narHash": "sha256-F2qpd9wVxD0I0oDBOcdcDOTFw9BuiW/6nmyj0wHEe0k=",
         "ref": "main",
-        "rev": "3af439d184362b556e0e7b201b6a4c5631dbc47f",
-        "revCount": 1,
+        "rev": "5ee764f0f780f7c6b7adfa6cc7e936b9ec94fe1f",
+        "revCount": 2,
         "type": "git",
         "url": "ssh://git@github.com/dsoyet/tianqin-mcp.git"
       },
       "original": {
         "ref": "main",
-        "rev": "3af439d184362b556e0e7b201b6a4c5631dbc47f",
+        "rev": "5ee764f0f780f7c6b7adfa6cc7e936b9ec94fe1f",
         "type": "git",
         "url": "ssh://git@github.com/dsoyet/tianqin-mcp.git"
-      }
-    },
-    "nixpkgs-aliyun": {
-      "locked": {
-        "lastModified": 1784856561,
-        "narHash": "sha256-J+Bx1Z6Oeoj2FgnBhRMKyUhhtDoOpTgXYaVLZpDjW4A=",
-        "owner": "nixos",
-        "repo": "nixpkgs",
-        "rev": "597283ad8aa0b331c788e97c4c262d58877074ef",
-        "type": "github"
-      },
-      "original": {
-        "owner": "nixos",
-        "ref": "nixos-26.05",
-        "repo": "nixpkgs",
-        "type": "github"
       }
     },
     "sops-nix": {
