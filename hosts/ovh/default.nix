@@ -4,6 +4,7 @@
   imports = [
     ../../modules/common/system.nix
     ../../modules/common/secrets.nix
+    ../../modules/services/trading-server.nix
     ../../modules/services/ib-gateway.nix
     ./hardware-configuration.nix
     ./disk-config.nix
