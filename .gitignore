@@ -1,0 +1,17 @@
+result
+result-*
+.direnv/
+.env
+.env.*
+*.agekey
+*.key
+*.pem
+*.p12
+*.raw
+*.qcow2
+*.vmdk
+*.img
+*.sqlite3
+*.sqlite3-*
+*.log
+*.plain.yaml

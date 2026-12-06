@@ -1,0 +1,15 @@
+keys:
+  - &admin age12msyf655uft3k9v4y4xsj2kz9we6du0zv98kdk89a7lp8y8jw5kqgw4h9m
+  - &aliyun age18hgpx7kkcjqyuva4gpyrdqy9k4jdaa3uxfllj3lc8e549v34ka8sfhecm4
+  - &ovh age174ly0autp8l7nyznur85zsc4qh9yem4ygtd2ylug889gq0ue75tsjdzyj6
+
+creation_rules:
+  - path_regex: ^secrets/common\.yaml$
+    key_groups:
+      - age: [*admin, *aliyun, *ovh]
+  - path_regex: ^secrets/aliyun\.yaml$
+    key_groups:
+      - age: [*admin, *aliyun]
+  - path_regex: ^secrets/ovh\.yaml$
+    key_groups:
+      - age: [*admin, *ovh]
