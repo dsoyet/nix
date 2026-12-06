@@ -4,6 +4,9 @@ keys:
   - &ovh age174ly0autp8l7nyznur85zsc4qh9yem4ygtd2ylug889gq0ue75tsjdzyj6
 
 creation_rules:
+  - path_regex: ^secrets/ovh-ib-gateway\.yaml$
+    key_groups:
+      - age: [*admin, *ovh]
   - path_regex: ^secrets/aliyun-wechat\.yaml$
     key_groups:
       - age: [*admin, *aliyun]

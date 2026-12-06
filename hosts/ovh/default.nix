@@ -1,14 +1,38 @@
-{ lib, ... }:
+{ config, lib, ... }:
 
 {
   imports = [
     ../../modules/common/system.nix
     ../../modules/common/secrets.nix
+    ../../modules/services/ib-gateway.nix
     ./hardware-configuration.nix
     ./disk-config.nix
   ];
 
   system.stateVersion = "26.11";
+
+  services.ibGateway = {
+    enable = true;
+    tradingMode = "live";
+    readOnlyApi = true;
+    listenAddress = "127.0.0.1";
+    livePort = 4001;
+    vnc.enable = true;
+    credentialFiles.vncPassword = config.sops.secrets.ib-gateway-vnc-password.path;
+  };
+
+  sops.secrets.ib-gateway-vnc-password = {
+    sopsFile = ../../secrets/ovh-ib-gateway.yaml;
+    key = "vnc-password";
+    mode = "0400";
+    owner = "ib-gateway";
+    restartUnits = [ "podman-ib-gateway.service" ];
+  };
+
+  # This node uses the engine CLI and rootless networking for IB Gateway.
+  virtualisation.podman.dns.openFirewall = false;
+  systemd.sockets.podman.wantedBy = lib.mkForce [ ];
+  systemd.user.sockets.podman.wantedBy = lib.mkForce [ ];
 
   networking.hostName = "ovh";
   networking.useNetworkd = true;
