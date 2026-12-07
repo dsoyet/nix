@@ -3,8 +3,8 @@
 let
   endpoint = import ./trading-mcp-cn-endpoint.nix;
   source = builtins.fetchTarball {
-    url = "https://codeload.github.com/dsoyet/mcp/tar.gz/5075c6a178bdc7df2fa7c0fc07445f409461db42";
-    sha256 = "09y9b4vyycs0nwsmq2d9dn3i3cbxbxq2sb30a8jd9ax2sn1ggd0k";
+    url = "https://codeload.github.com/dsoyet/mcp/tar.gz/ed7aef1ba261257af0e075cf7fa5ec7c47b0f2cb";
+    sha256 = "1a3rx32fjip7qwzynimgglkbwjyqdhf2wjcv0r6ka5qgs64nzq34";
   };
   port = 18865;
   metadata = builtins.toJSON {

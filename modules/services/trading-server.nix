@@ -1,10 +1,10 @@
 { config, lib, pkgs, ... }:
 
 let
-  rev = "b19ae7f63ef33e79095d43f6acca16a938fda509";
+  rev = "cbf8dbd86aecb4e906b811fd0768095db3391f65";
   source = pkgs.fetchzip {
     url = "https://codeload.github.com/dsoyet/trade/tar.gz/${rev}";
-    hash = "sha256-kvp+v4+vEnDL3h+S1azr9kdWxyag/eCAE7SPmo2/+SY=";
+    hash = "sha256-ZxKauRLZGXfn1TBaI2qqz+XKqeqD5A6YcKym3CWuZ/0=";
     extension = "tar.gz";
   };
 

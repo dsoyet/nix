@@ -3,6 +3,7 @@
 let
   portal = config.services.wg-portal-infra;
   authelia = config.services.authelia.instances.main;
+  trading = import ../../modules/services/trading-mcp-endpoint.nix;
   tradingCn = import ../../modules/services/trading-mcp-cn-endpoint.nix;
 in
 {
@@ -22,6 +23,23 @@ in
     content = builtins.toJSON {
       identity_providers.oidc.clients = [
         (import ../../modules/services/tianqin-oidc-client.nix)
+        {
+          client_id = trading.clientId;
+          client_name = "OVH Trading MCP (ChatGPT, read-only)";
+          public = true;
+          authorization_policy = "trading-mcp-owner";
+          lifespan = "mcp-readonly";
+          require_pkce = true;
+          pkce_challenge_method = "S256";
+          token_endpoint_auth_method = "none";
+          redirect_uris = [ "https://chatgpt.com/connector_platform_oauth_redirect" ];
+          audience = [ trading.resource ];
+          requested_audience_mode = "implicit";
+          scopes = [ "openid" "profile" "email" "offline_access" trading.scope ];
+          grant_types = [ "authorization_code" "refresh_token" ];
+          response_types = [ "code" ];
+          access_token_signed_response_alg = "RS256";
+        }
         {
           client_id = tradingCn.clientId;
           client_name = "Shanghai Trading MCP (ChatGPT, read-only)";
@@ -59,6 +77,11 @@ in
 
   services.authelia.instances.main = {
     settingsFiles = [ config.sops.templates."authelia-oidc-clients.json".path ];
+    settings.identity_providers.oidc.scopes.${trading.scope}.claims = [ "preferred_username" ];
+    settings.identity_providers.oidc.authorization_policies.trading-mcp-owner = {
+      default_policy = "deny";
+      rules = [{ policy = "two_factor"; subject = "user:share"; }];
+    };
     settings.identity_providers.oidc.authorization_policies.wg-portal-owner = {
       default_policy = "deny";
       rules = [{ policy = "two_factor"; subject = "user:share"; }];
