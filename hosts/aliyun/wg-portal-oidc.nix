@@ -3,6 +3,7 @@
 let
   portal = config.services.wg-portal-infra;
   authelia = config.services.authelia.instances.main;
+  tradingCn = import ../../modules/services/trading-mcp-cn-endpoint.nix;
 in
 {
   sops.secrets.wg-portal-oidc-client-secret-digest = {
@@ -21,6 +22,23 @@ in
     content = builtins.toJSON {
       identity_providers.oidc.clients = [
         (import ../../modules/services/tianqin-oidc-client.nix)
+        {
+          client_id = tradingCn.clientId;
+          client_name = "Shanghai Trading MCP (ChatGPT, read-only)";
+          public = true;
+          authorization_policy = "trading-cn-owner";
+          lifespan = "mcp-readonly";
+          require_pkce = true;
+          pkce_challenge_method = "S256";
+          token_endpoint_auth_method = "none";
+          redirect_uris = [ "https://chatgpt.com/connector_platform_oauth_redirect" ];
+          audience = [ tradingCn.resource ];
+          requested_audience_mode = "implicit";
+          scopes = [ "openid" "profile" "email" "offline_access" tradingCn.scope ];
+          grant_types = [ "authorization_code" "refresh_token" ];
+          response_types = [ "code" ];
+          access_token_signed_response_alg = "RS256";
+        }
         {
           client_id = "wg-portal";
           client_name = "WireGuard Portal";
