@@ -4,6 +4,9 @@ keys:
   - &cs89 age1f6ly0w2aj4knkvv9v0ly2q5qrh92ghcjh30ctvkfz32mrsln45mq48nhjw
 
 creation_rules:
+  - path_regex: ^secrets[/\\]aliyun-mail\.json$
+    key_groups:
+      - age: [*aliyun]
   - path_regex: ^secrets[/\\]cs89-ctp\.json$
     key_groups:
       - age: [*cs89]

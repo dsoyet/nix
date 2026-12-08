@@ -5,6 +5,7 @@ let
   authelia = config.services.authelia.instances.main;
   trading = import ../../modules/services/trading-mcp-endpoint.nix;
   tradingCn = import ../../modules/services/trading-mcp-cn-endpoint.nix;
+  mail = import ../../modules/services/mail-mcp-endpoint.nix;
 in
 {
   sops.secrets.wg-portal-oidc-client-secret-digest = {
@@ -23,6 +24,24 @@ in
     content = builtins.toJSON {
       identity_providers.oidc.clients = [
         (import ../../modules/services/tianqin-oidc-client.nix)
+        {
+          client_id = mail.clientId;
+          client_name = "Mail MCP (ChatGPT)";
+          public = true;
+          authorization_policy = "mail-mcp-owner";
+          claims_policy = "mail-mcp";
+          lifespan = "mcp-readonly";
+          require_pkce = true;
+          pkce_challenge_method = "S256";
+          token_endpoint_auth_method = "none";
+          redirect_uris = [ "https://chatgpt.com/connector_platform_oauth_redirect" ];
+          audience = [ mail.resource ];
+          requested_audience_mode = "implicit";
+          scopes = [ "openid" "profile" "email" "offline_access" ] ++ mail.scopes;
+          grant_types = [ "authorization_code" "refresh_token" ];
+          response_types = [ "code" ];
+          access_token_signed_response_alg = "RS256";
+        }
         {
           client_id = trading.clientId;
           client_name = "OVH Trading MCP (ChatGPT, preview)";
