@@ -2,10 +2,10 @@
 
 let
   endpoint = import ./cloud-endpoint.nix;
-  rev = "c08d2e1ba40ac6c43dde4e31037521d790004c77";
+  rev = "a8c9b0309daf84d5a6f7b42e450c0f9644172f13";
   source = builtins.fetchTarball {
     url = "https://codeload.github.com/dsoyet/cloud/tar.gz/${rev}";
-    sha256 = "sha256-aIjCDYhP79FdRpwOhYLJsiuMc2BAF0TWS+oIkRyQGnU=";
+    sha256 = "sha256-osilJeCX3mCKSF4BANpWraADpT3Jj0k8xqOWeM5Zi2U=";
   };
   port = 18868;
   prgPort = 18765;
