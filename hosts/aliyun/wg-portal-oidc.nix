@@ -24,6 +24,7 @@ in
     content = builtins.toJSON {
       identity_providers.oidc.clients = [
         (import ../../modules/services/tianqin-oidc-client.nix)
+        (import ../../modules/services/cloud-oidc-client.nix)
         {
           client_id = mail.clientId;
           client_name = "Mail MCP (ChatGPT)";

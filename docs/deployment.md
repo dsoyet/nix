@@ -28,3 +28,7 @@ sudo nixos-rebuild dry-activate --flake .#ovh
 OSS 维持手动挂载。若需要重新挂载，按运维流程先确认 `/storage` 使用状态，再运行 `sudo mount-aliyun-oss`。它使用 `/run/secrets/ossfs2-config`，已挂载时直接返回。人工处理过去留在 `/etc/ossfs2.conf` 的明文前，请确认现有挂载与回滚依赖，并准备受控备份。
 
 构建结果可以验证配置及软件包闭包。实际激活、服务重启和 SSH 可达性仍需在已授权的部署中验证。
+
+## Cloud115
+
+Aliyun 的 `cloud.service` 直接执行声明式构建的唯一 `cloud-server` 二进制。更新时在 `modules/services/cloud.nix` 固定 Cloud 源提交和解包哈希。确认 systemd 只有一个 Cloud 进程、私有 WAMP 端口只在 WireGuard 地址监听、MCP 公网入口拒绝无令牌访问。Cloud 的 OAuth 客户端与现有应用共用 Authelia。活跃服务另见 [Cloud115 运维文档](https://github.com/dsoyet/cloud/blob/main/resource-gateway/README.md)。

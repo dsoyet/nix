@@ -9,6 +9,7 @@
     ../../modules/services/caddy.nix
     ../../modules/services/trading-mcp-cn.nix
     ../../modules/services/mail-mcp.nix
+    ../../modules/services/cloud.nix
     ../../modules/services/tianqin-mcp.nix
     ../../modules/services/tianqin-oidc.nix
     ../../modules/services/authelia.nix
