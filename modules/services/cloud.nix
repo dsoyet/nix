@@ -69,6 +69,7 @@ in
       rewrite * /mcp
       header Cache-Control "no-store"
       reverse_proxy 127.0.0.1:${toString port} {
+        header_up Host {upstream_hostport}
         flush_interval -1
       }
     }
