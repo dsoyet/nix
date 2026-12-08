@@ -5,4 +5,5 @@ rec {
   issuer = "https://dsoleaf.top/auth";
   clientId = "trading-ovh-chatgpt";
   scope = "trading:read";
+  previewScope = "trading:preview";
 }

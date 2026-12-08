@@ -2,13 +2,15 @@
 
 let
   endpoint = import ./trading-mcp-endpoint.nix;
-  rev = "2891a0f304a6755b08496af5a6c30964910e3140";
+  rev = "efb76b420e2ce87d6888b3075bf87c16aa5b749e";
   source = builtins.fetchTarball {
     url = "https://codeload.github.com/dsoyet/mcp/tar.gz/${rev}";
-    sha256 = "1mqlig0f6xayhzk6q82xf8szxy1xdj3k0xnv58ywxz3y8ayn6cdb";
+    sha256 = "02ldayyv0csssl6nqry5jvlbv7f1ppw3qhc8ifqqlg0bn1bzh3mn";
   };
   port = 18865;
   mcpConfig = (pkgs.formats.toml { }).generate "trading-mcp.toml" {
+    order_socket = "/run/trading-orders/rpc.sock";
+    order_gateway = "BINANCE_PORTFOLIO_LIVE";
     market_wait_seconds = 4;
     market_stale_seconds = 60;
     server = {
@@ -40,7 +42,7 @@ let
   metadata = builtins.toJSON {
     inherit (endpoint) resource;
     authorization_servers = [ endpoint.issuer ];
-    scopes_supported = [ endpoint.scope "offline_access" ];
+    scopes_supported = [ endpoint.scope endpoint.previewScope "offline_access" ];
     bearer_methods_supported = [ "header" ];
   };
 in
@@ -55,6 +57,7 @@ in
   systemd.services.trading-mcp = {
     after = [ "trading-server.service" ];
     wants = [ "trading-server.service" ];
+    serviceConfig.SupplementaryGroups = [ "trading-server" ];
   };
 
   networking.firewall.allowedTCPPorts = [ 80 443 ];

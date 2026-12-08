@@ -1,10 +1,10 @@
 { config, lib, pkgs, ... }:
 
 let
-  rev = "17c1dd2771596f8d18b6e6b87208fd5d545519b1";
+  rev = "f517bf7c5ac886db21c08d4f17b0e40baac2ac33";
   source = pkgs.fetchzip {
     url = "https://codeload.github.com/dsoyet/trade/tar.gz/${rev}";
-    hash = "sha256-KzTfHwBKYrKKfH+4jt5632xbrLSSLBAZB5RdyNm1QDM=";
+    hash = "sha256-jBwc5VLH8YpJwmyH5pYma3jXbU3Ah734F1vUqFqcSLM=";
     extension = "tar.gz";
   };
 
@@ -22,6 +22,21 @@ let
     allow_connections = true;
     allow_trading = true;
     trusted_network = false;
+    order_rpc = {
+      socket = "/run/trading-orders/rpc.sock";
+      mcp_user = "trading-mcp";
+      stop_new_orders = true;
+      stop_file = "/run/trading-order-stop";
+      revoke_file = "/run/trading-order-revoked";
+      venues.BINANCE_PORTFOLIO_LIVE = {
+        account = "PORTFOLIO_USD";
+        actions = [ "preview" ];
+        symbols = [ "BTCUSDT_SWAP_BINANCE.GLOBAL" ];
+        max_volume = "0.01";
+        max_notional = "1000";
+        per_minute = 2;
+      };
+    };
     market_data = { max_symbols_per_gateway = 16; max_leases = 128; idle_seconds = 30; };
     logging = { level = "INFO"; console = true; };
     rpc = {
@@ -104,6 +119,8 @@ in
       Group = "trading-server";
       StateDirectory = [ "trading-server" "trading-server/venvs" ];
       StateDirectoryMode = "0700";
+      RuntimeDirectory = "trading-orders";
+      RuntimeDirectoryMode = "0750";
       # systemd mounts the state directory noexec by default.
       ExecPaths = [ "/var/lib/trading-server/venvs" ];
       CacheDirectory = "trading-server";
