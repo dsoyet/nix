@@ -1,11 +1,11 @@
 # SOPS 密钥与凭据
 
-| 文件 | 管理员 | aliyun | ovh |
-| --- | --- | --- | --- |
-| `common.yaml` | 允许 | 允许 | 允许 |
-| `aliyun.yaml` | 允许 | 允许 | 禁止 |
-| `aliyun-wg-portal.yaml` | 允许 | 允许 | 禁止 |
-| `ovh.yaml` | 允许 | 禁止 | 允许 |
+| 文件 | 目标机器 |
+| --- | --- |
+| `common.yaml` | Aliyun、OVH（共享加密版本标记，用于验证两台机器的权限） |
+| `aliyun.yaml`、`aliyun-wg-portal.yaml`、`aliyun-wechat.yaml` | Aliyun |
+| `ovh.yaml`、`ovh-trading.json`、`ovh-ib-trading.json`、`ovh-ib-gateway.yaml` | OVH |
+| `cs89-ctp.json` | CS89 |
 
 目前共用文件和 OVH 文件只有加密的版本标记，供验证权限及后续声明实际服务凭据。阿里云文件包含从现有服务迁移的九个真实条目。每个节点的 `/var/lib/sops-nix/key.txt` 为 `root:root`、`0600`。sops-nix 使用既有身份，明确关闭新建身份和 SSH 主机密钥回退。
 
@@ -20,6 +20,6 @@
 
 Portal 的动态 WireGuard 密钥保存在加密字段的 SQLite 数据库。旧 VPN 凭据仍封存在历史 SOPS 文档中，当前配置不消费它。Portal 模板运行时插值使用 URL 安全的随机字符串，OIDC 摘要使用 Authelia 的 PBKDF2-SHA512 格式。备份恢复要保留原 Portal DB passphrase。
 
-管理员按自己的 1Password 工作流向本地 SOPS 提供私钥，在可信的本地编辑器中使用 `sops edit secrets/aliyun.yaml`。关闭编辑器交换文件或使用隔离的临时目录。用 `sops filestatus` 检查文件仍为加密状态，并扫描更改。不要用不重定向的 `sops decrypt` 打印实际凭据。
+各目标机的独立 age 身份继续保存在原有主机路径。获授权的控制端从 Share Vault 读取对应机器备份，在受控进程内使用并验证派生公钥。生产 sops-nix 使用本机身份，Share Service Account Token 留在控制端。禁止将解密结果或私钥写入终端、日志、临时文件或 Git。
 
-新增节点时，由目标主机独立生成或提供既有 age 身份。只收集 `age-keygen -y` 输出的公钥。按职责更新 `.sops.yaml` 中相应文件的收件人并执行 `sops updatekeys`，随后确认新收件人可解密且非授权节点无法解密。更换身份时，先在独立的授权变更中添加并验证新身份，再移除旧收件人。旧 Git 版本依然包含过去的收件人配置，撤销已泄露身份还需另行评估受影响服务凭据的轮换。
+新节点独立生成 age 身份，私钥留在目标机标准位置。将其备份至 Share Vault 并验证派生公钥，再向 .sops.yaml 登记目标机器公钥。移除 recipient 时先执行 sops updatekeys，再执行 sops rotate --in-place。逐个目标身份解密核对，业务数据必须与原件一致。旧 Git 版本仍包含历史收件人配置，迁移不会改变旧版本可解密性。

@@ -1,31 +1,30 @@
 keys:
-  - &admin age12msyf655uft3k9v4y4xsj2kz9we6du0zv98kdk89a7lp8y8jw5kqgw4h9m
   - &aliyun age18hgpx7kkcjqyuva4gpyrdqy9k4jdaa3uxfllj3lc8e549v34ka8sfhecm4
   - &ovh age174ly0autp8l7nyznur85zsc4qh9yem4ygtd2ylug889gq0ue75tsjdzyj6
   - &cs89 age1f6ly0w2aj4knkvv9v0ly2q5qrh92ghcjh30ctvkfz32mrsln45mq48nhjw
 
 creation_rules:
-  - path_regex: ^secrets/cs89-ctp\.json$
+  - path_regex: ^secrets[/\\]cs89-ctp\.json$
     key_groups:
-      - age: [*admin, *cs89]
-  - path_regex: ^secrets/ovh-ib-trading\.json$
+      - age: [*cs89]
+  - path_regex: ^secrets[/\\]ovh-ib-trading\.json$
     key_groups:
-      - age: [*admin, *ovh]
-  - path_regex: ^secrets/ovh-trading\.json$
+      - age: [*ovh]
+  - path_regex: ^secrets[/\\]ovh-trading\.json$
     key_groups:
-      - age: [*admin, *ovh]
-  - path_regex: ^secrets/ovh-ib-gateway\.yaml$
+      - age: [*ovh]
+  - path_regex: ^secrets[/\\]ovh-ib-gateway\.yaml$
     key_groups:
-      - age: [*admin, *ovh]
-  - path_regex: ^secrets/aliyun-wechat\.yaml$
+      - age: [*ovh]
+  - path_regex: ^secrets[/\\]aliyun-wechat\.yaml$
     key_groups:
-      - age: [*admin, *aliyun]
-  - path_regex: ^secrets/common\.yaml$
+      - age: [*aliyun]
+  - path_regex: ^secrets[/\\]common\.yaml$
     key_groups:
-      - age: [*admin, *aliyun, *ovh]
-  - path_regex: ^secrets/aliyun(-wg-portal)?\.yaml$
+      - age: [*aliyun, *ovh]
+  - path_regex: ^secrets[/\\]aliyun(-wg-portal)?\.yaml$
     key_groups:
-      - age: [*admin, *aliyun]
-  - path_regex: ^secrets/ovh\.yaml$
+      - age: [*aliyun]
+  - path_regex: ^secrets[/\\]ovh\.yaml$
     key_groups:
-      - age: [*admin, *ovh]
+      - age: [*ovh]
