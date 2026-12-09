@@ -3,8 +3,8 @@
 let
   endpoint = import ./trading-mcp-cn-endpoint.nix;
   source = builtins.fetchTarball {
-    url = "https://codeload.github.com/dsoyet/mcp/tar.gz/ed7aef1ba261257af0e075cf7fa5ec7c47b0f2cb";
-    sha256 = "1a3rx32fjip7qwzynimgglkbwjyqdhf2wjcv0r6ka5qgs64nzq34";
+    url = "https://codeload.github.com/dsoyet/mcp/tar.gz/ad4c582d326158380955f85892e313e41a5e49f3";
+    sha256 = "1hwjaby6m24r6hkzwmq6xcxyjqf5vya35sml1h9qjjgavpb9vh4r";
   };
   port = 18865;
   metadata = builtins.toJSON {
@@ -30,7 +30,8 @@ let
       read_only = true;
       subscribe = true;
       track_trade_history = false;
-      allowed_gateways = [ "CTP_LIVE" ];
+      allowed_gateways = [ "CTP_LIVE" "QMT_JUNZHI_LIVE" ];
+      qmt_read_only_preview = true;
     };
     oauth = {
       inherit (endpoint) issuer resource;
