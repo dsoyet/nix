@@ -33,7 +33,8 @@ ssh -t share@51.79.173.2 'sudo cat /run/secrets/ib-gateway-vnc-password'
 ## 凭据和状态
 
 - `secrets/ovh-ib-gateway.yaml` 仅由管理员和 OVH 解密。sops-nix 在 `/run/secrets` 提供由 `ib-gateway` 所有、模式 `0400` 的 VNC 密码。x11vnc 通过只读文件挂载和 `-passwdfile` 读取密码。
-- 当前启用手动登录。将来如需配置自动填充，先独立验证上游版本，再用 `credentialFiles.username`、`credentialFiles.password` 指向一对 sops-nix 运行时文件。PIN 和手机审批仍由账号持有人完成。更新凭据后重建容器以刷新其文件挂载。
+- OVH 的登录用户名、密码和 Mobile Authenticator TOTP URI 使用仅 OVH 可解密的 `secrets/ovh-ib-login.json`。sops-nix 只向 `ib-gateway` 提供三个模式为 `0400` 的运行时文件。IBC 生成的登录配置位于容器的 tmpfs。
+- TOTP 扩展由固定的 IBC 3.24.2 发行包和对应源文件构建。只对识别出的 Mobile Authenticator 窗口提交一次验证码，不将种子或验证码写入日志。登录失败可从 VNC 手动处理。若更换凭据或镜像，重新构建并在受控窗口重新创建容器，以刷新挂载。
 - `/var/lib/ib-gateway/settings` 是需要备份的 Gateway 状态。由 `ib-gateway` 所有，权限 `0700`，映射到容器 `/home/ibgateway/tws_settings`。加密备份并与 SOPS 的 age 密钥分开管理。
 - rootless 镜像和层位于服务账号的 `.local/share/containers/storage`，可从固定 digest 恢复。systemd/journald 管理进程和日志。
 
@@ -55,7 +56,7 @@ sudo ss -ltn '( sport = :4001 or sport = :5900 )'
 | 业务可用 | Live 账户查询成功，行情资格单独核对 |
 | 断线或故障 | 根据 TWS 探针、IBC 日志、systemd 状态和重启计数判断 |
 
-TCP 代理可以在登录前监听。诊断时先确认 GUI 会话，再确认 API 握手。容器失败后的重试间隔为 60 秒，15 分钟内最多启动 3 次。核对错误后可用 `systemctl reset-failed podman-ib-gateway` 清除启动限制。OVH 当前未配置 IBC 每日自动重启。
+TCP 代理可以在登录前监听。诊断时先确认 GUI 会话，再确认 API 握手。启用 TOTP 时，systemd 在容器自行退出后也会启动它。重试间隔为 60 秒，15 分钟内最多启动 3 次。核对错误后可用 `systemctl reset-failed podman-ib-gateway` 清除启动限制。Gateway 内部的 Auto Restart 仍用于日常续用会话，下一次完整登录才需要 TOTP。
 
 在有 Trading Server 锁定依赖的 Linux 环境运行探针。它使用独立客户端 ID，打印统计和状态。追加 `--vnpy` 可验证隔离的 VeighNa Runtime 和 RPC 路径。若客户端 ID 已占用，先换一个经过确认可用的 ID。行情权限不足与 API 握手结果分别判断。
 
@@ -66,6 +67,8 @@ uv run python /etc/nixos/scripts/ib-gateway-probe.py --port 4001 --client-id 41 
 升级时审核上游启动脚本和端口，验证新 digest 的签名，备份 settings，并在隔离容器确认兼容性。再更新 `image` 与 `digest`，构建和部署 `#ovh`。遇到镜像回归时恢复上一对 pin；回到本次部署前可运行 `sudo nixos-rebuild switch --rollback`，或显式选择第 9 代。回滚系统配置会保留 `/var/lib/ib-gateway`，版本间的设置格式兼容性需单独核实。每日重启、周期重新认证和实际断网重连待实盘登录后验证。
 
 ## 首次部署实测
+
+2026-12-09，OVH 第 23 代完成一次从登录窗口开始的自动登录。IBC 提交 Mobile Authenticator 验证码后完成认证。独立只读 API 探针完成握手，确认 1 个账户并收到服务器时间和行情回调。已检查本次启动的 journal，未发现用户名、密码、TOTP URI 或种子。下一次 IBKR 周期性强制认证仍待观测。回滚到第 21 代可恢复手动登录；第 22 代曾因当前 Podman 不接受 tmpfs 的 uid/gid 参数而启动失败。
 
 OVH 第 10 代于 2026-12-06 部署。smolvm 隔离预检验证了镜像拉取、Java、Xvfb 和 TCP 代理。在 OVH 上额外验证了容器重建后设置目录保留、SSH 转发后的 RFB 3.8 握手、VNC 要求密码、IBKR 远端 TCP 4000/4001 可达，以及原有 Caddy、Trading Server 和 Trading MCP 的进程连续运行。
 

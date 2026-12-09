@@ -1,5 +1,14 @@
 { config, lib, ... }:
 
+let
+  ibLoginSecret = key: {
+    sopsFile = ../../secrets/ovh-ib-login.json;
+    format = "json";
+    inherit key;
+    owner = "ib-gateway";
+    mode = "0400";
+  };
+in
 {
   imports = [
     ../../modules/common/system.nix
@@ -21,7 +30,14 @@
     livePort = 4001;
     vnc.enable = true;
     credentialFiles.vncPassword = config.sops.secrets.ib-gateway-vnc-password.path;
+    credentialFiles.username = config.sops.secrets.ib-login-username.path;
+    credentialFiles.password = config.sops.secrets.ib-login-password.path;
+    credentialFiles.totp = config.sops.secrets.ib-login-totp.path;
   };
+
+  sops.secrets.ib-login-username = ibLoginSecret "username";
+  sops.secrets.ib-login-password = ibLoginSecret "password";
+  sops.secrets.ib-login-totp = ibLoginSecret "totp";
 
   sops.secrets.ib-gateway-vnc-password = {
     sopsFile = ../../secrets/ovh-ib-gateway.yaml;
