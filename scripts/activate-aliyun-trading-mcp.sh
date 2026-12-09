@@ -15,7 +15,7 @@ credential=$(grep -E '^LoadCredential=config\.toml:/nix/store/[^ ]+-trading-mcp-
 [[ -n $exec_line && -n $credential ]]
 grep -q 'read_only = true' "${credential#LoadCredential=config.toml:}"
 grep -q 'QMT_JUNZHI_LIVE' "${credential#LoadCredential=config.toml:}"
-directory=/etc/systemd/system/$unit.d
+directory=/etc/systemd/system.control/$unit.d
 dropin=$directory/50-junzhi-nix.conf
 root=/nix/var/nix/gcroots/trading-mcp-junzhi
 [[ ! -e $dropin && ! -L $dropin && ! -e $root && ! -L $root ]]
