@@ -1,4 +1,4 @@
-{ config, ... }:
+{ config, lib, ... }:
 
 let
   portal = config.services.wg-portal-infra;
@@ -62,7 +62,7 @@ in
         }
         {
           client_id = tradingCn.clientId;
-          client_name = "Shanghai Trading MCP (ChatGPT, read-only)";
+          client_name = "Shanghai Trading MCP (ChatGPT)";
           public = true;
           authorization_policy = "trading-cn-owner";
           lifespan = "mcp-readonly";
@@ -72,7 +72,8 @@ in
           redirect_uris = [ "https://chatgpt.com/connector_platform_oauth_redirect" ];
           audience = [ tradingCn.resource ];
           requested_audience_mode = "implicit";
-          scopes = [ "openid" "profile" "email" "offline_access" tradingCn.scope ];
+          scopes = [ "openid" "profile" "email" "offline_access" tradingCn.scope ]
+            ++ lib.optionals (config.services.trading-mcp-cn.tradingPolicyFile != null) tradingCn.orderScopes;
           grant_types = [ "authorization_code" "refresh_token" ];
           response_types = [ "code" ];
           access_token_signed_response_alg = "RS256";
