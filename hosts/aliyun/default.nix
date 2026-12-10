@@ -21,6 +21,11 @@
 
   system.stateVersion = "26.05";
 
+  services.trading-mcp-cn = {
+    tradingPolicyFile = "/etc/trading-mcp-cn/venue.toml";
+    transactionKeyFile = "/etc/trading-mcp-cn/transaction.key";
+  };
+
   # --- UEFI 启动 (阿里云使用 UEFI) ---
   boot.loader.systemd-boot.enable = true;
 

@@ -18,16 +18,30 @@ grep -q 'QMT_JUNZHI_LIVE' "${credential#LoadCredential=config.toml:}"
 directory=/etc/systemd/system.control/$unit.d
 dropin=$directory/50-junzhi-nix.conf
 root=/nix/var/nix/gcroots/trading-mcp-junzhi
-[[ ! -e $dropin && ! -L $dropin && ! -e $root && ! -L $root ]]
 install -d -m 0755 "$directory"
+prior_closure=
+prior_dropin=
+if [[ -e $dropin || -L $dropin || -L $root || -e $root ]]; then
+    [[ -f $dropin && ! -L $dropin && -L $root ]]
+    prior_closure=$(readlink -- "$root")
+    [[ $prior_closure == /nix/store/*-nixos-system-aliyun-* ]]
+    prior_dropin=$(mktemp "$directory/.junzhi-backup-XXXXXX")
+    cp -p -- "$dropin" "$prior_dropin"
+fi
 temporary=$(mktemp "$directory/.junzhi-XXXXXX")
 rollback() {
-    rm -f -- "$temporary" "$dropin" "$root"
+    rm -f -- "$temporary"
+    if [[ -n $prior_dropin ]]; then
+        mv -T -- "$prior_dropin" "$dropin"
+        ln -sfn -- "$prior_closure" "$root"
+    else
+        rm -f -- "$dropin" "$root"
+    fi
     systemctl daemon-reload
     systemctl restart "$unit"
 }
 trap rollback ERR
-ln -s -- "$closure" "$root"
+ln -sfn -- "$closure" "$root"
 printf '%s\n' '[Service]' 'ExecStart=' "$exec_line" 'LoadCredential=' "$credential" > "$temporary"
 chmod 0644 "$temporary"
 mv -T -- "$temporary" "$dropin"
@@ -44,4 +58,7 @@ for attempt in {1..40}; do
 done
 [[ $healthy == 1 ]]
 trap - ERR
+if [[ -n $prior_dropin ]]; then
+    rm -f -- "$prior_dropin"
+fi
 printf '%s\n' "$closure" "$dropin"

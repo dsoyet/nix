@@ -5,8 +5,8 @@ let
   cfg = config.services.trading-mcp-cn;
   trading = cfg.tradingPolicyFile != null;
   source = builtins.fetchTarball {
-    url = "https://codeload.github.com/dsoyet/mcp/tar.gz/c1b2c7748ef6d9576d4955335952399695ebab52";
-    sha256 = "1zrxqha4l04s48b3y5lxrn5lzadr2iavnpv7d29k8p3qcxqvkz9m";
+    url = "https://codeload.github.com/dsoyet/mcp/tar.gz/bf6d4196f23ec075f9fabbf623ddab40f099083d";
+    sha256 = "1if5wa5j5dalcrna163079l32rx1z1bkkl5w6d8h1d6qyqalda7l";
   };
   port = 18865;
   metadata = builtins.toJSON {
@@ -53,8 +53,17 @@ in
     default = null;
     description = "Host-local TOML containing the authorized QMT accounts, symbols and numeric limits.";
   };
+  options.services.trading-mcp-cn.transactionKeyFile = lib.mkOption {
+    type = lib.types.nullOr lib.types.str;
+    default = null;
+    description = "Host-local 32-byte service credential shared with the trusted CS89 RPC backend.";
+  };
 
   config = {
+    assertions = [{
+      assertion = trading == (cfg.transactionKeyFile != null);
+      message = "Shanghai QMT trading requires both the host-local venue policy and transaction service credential.";
+    }];
     services.trading-mcp = {
       enable = true;
       configFile = toString settings;
@@ -63,9 +72,11 @@ in
 
     systemd.services.trading-mcp = lib.mkIf trading {
       environment.TRADING_MCP_TRADING_POLICY = "%d/trading-policy.toml";
+      environment.TRADING_MCP_TRANSACTION_KEY = "%d/transaction-key";
       serviceConfig.LoadCredential = lib.mkForce [
         "config.toml:${settings}"
         "trading-policy.toml:${cfg.tradingPolicyFile}"
+        "transaction-key:${cfg.transactionKeyFile}"
       ];
     };
 
