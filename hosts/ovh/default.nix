@@ -25,7 +25,7 @@ in
   services.ibGateway = {
     enable = true;
     tradingMode = "live";
-    readOnlyApi = true;
+    readOnlyApi = false;
     listenAddress = "127.0.0.1";
     livePort = 4001;
     vnc.enable = true;

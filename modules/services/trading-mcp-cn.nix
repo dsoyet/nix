@@ -5,8 +5,8 @@ let
   cfg = config.services.trading-mcp-cn;
   trading = cfg.tradingPolicyFile != null;
   source = builtins.fetchTarball {
-    url = "https://codeload.github.com/dsoyet/mcp/tar.gz/0b5c605452d933e0192e1664e0c5b86f52a11526";
-    sha256 = "12x6cbmgdbpmrqmrf00vf28xg95pp8sfk0w2p3hxv3ppw9cvixmc";
+    url = "https://codeload.github.com/dsoyet/mcp/tar.gz/66c8c86d284e1c4d04bcab98084cf85f599e43d5";
+    sha256 = "1dsyjj5v8k90wqjflkvfwfsvvkblvqdzsq58lfn1xkv44n0adcjx";
   };
   port = 18865;
   metadata = builtins.toJSON {
@@ -32,10 +32,8 @@ let
       read_only = !trading;
       subscribe = true;
       track_trade_history = false;
-      allowed_gateways = [ "CTP_LIVE" "QMT_JUNZHI_LIVE" ];
+      allowed_gateways = lib.optionals (!trading) [ "CTP_LIVE" "QMT_JUNZHI_LIVE" ];
       qmt_read_only_preview = !trading;
-      trading_gateways = lib.optionals trading [ "QMT_JUNZHI_LIVE" ];
-      native_qmt_rules = trading;
     };
     oauth = {
       inherit (endpoint) issuer resource;
@@ -52,7 +50,7 @@ in
   options.services.trading-mcp-cn.tradingPolicyFile = lib.mkOption {
     type = lib.types.nullOr lib.types.str;
     default = null;
-    description = "Host-local TOML containing the authorized QMT accounts and OAuth subjects.";
+    description = "Host-local TOML containing the single authorized OAuth subject.";
   };
   options.services.trading-mcp-cn.transactionKeyFile = lib.mkOption {
     type = lib.types.nullOr lib.types.str;

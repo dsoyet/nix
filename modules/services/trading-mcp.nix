@@ -2,16 +2,14 @@
 
 let
   endpoint = import ./trading-mcp-endpoint.nix;
-  rev = "1928740faee3444dc29f55797c45bc620cfc4644";
+  rev = "66c8c86d284e1c4d04bcab98084cf85f599e43d5";
   source = builtins.fetchTarball {
     url = "https://codeload.github.com/dsoyet/mcp/tar.gz/${rev}";
-    sha256 = "1j71wy27zpx6xs7a0d8xig7lmbx5s43nac0bzl696pc73brisy7x";
+    sha256 = "1dsyjj5v8k90wqjflkvfwfsvvkblvqdzsq58lfn1xkv44n0adcjx";
   };
   port = 18865;
   mcpConfig = (pkgs.formats.toml { }).generate "trading-mcp.toml" {
     order_socket = "/run/trading-orders/rpc.sock";
-    order_gateway = "BINANCE_PORTFOLIO_LIVE";
-    order_gateways = [ "IB_LIVE" ];
     market_wait_seconds = 4;
     market_stale_seconds = 60;
     server = {
@@ -26,10 +24,9 @@ let
       timezone = "UTC";
     };
     permissions = {
-      read_only = true;
+      read_only = false;
       subscribe = true;
       track_trade_history = false;
-      allowed_gateways = [ "BINANCE_SPOT_LIVE" "BINANCE_PORTFOLIO_LIVE" "IB_LIVE" ];
     };
     oauth = {
       inherit (endpoint) issuer resource;
@@ -43,7 +40,7 @@ let
   metadata = builtins.toJSON {
     inherit (endpoint) resource;
     authorization_servers = [ endpoint.issuer ];
-    scopes_supported = [ endpoint.scope endpoint.previewScope "offline_access" ];
+    scopes_supported = [ endpoint.scope "offline_access" ] ++ endpoint.orderScopes;
     bearer_methods_supported = [ "header" ];
   };
 in

@@ -45,7 +45,7 @@ in
         }
         {
           client_id = trading.clientId;
-          client_name = "OVH Trading MCP (ChatGPT, preview)";
+          client_name = "OVH Trading MCP (ChatGPT)";
           public = true;
           authorization_policy = "trading-mcp-owner";
           lifespan = "mcp-readonly";
@@ -55,7 +55,7 @@ in
           redirect_uris = [ "https://chatgpt.com/connector_platform_oauth_redirect" ];
           audience = [ trading.resource ];
           requested_audience_mode = "implicit";
-          scopes = [ "openid" "profile" "email" "offline_access" trading.scope trading.previewScope ];
+          scopes = [ "openid" "profile" "email" "offline_access" trading.scope ] ++ trading.orderScopes;
           grant_types = [ "authorization_code" "refresh_token" ];
           response_types = [ "code" ];
           access_token_signed_response_alg = "RS256";
@@ -100,6 +100,8 @@ in
     settingsFiles = [ config.sops.templates."authelia-oidc-clients.json".path ];
     settings.identity_providers.oidc.scopes.${trading.scope}.claims = [ "preferred_username" ];
     settings.identity_providers.oidc.scopes.${trading.previewScope}.claims = [ ];
+    settings.identity_providers.oidc.scopes."trading:submit".claims = [ ];
+    settings.identity_providers.oidc.scopes."trading:cancel".claims = [ ];
     settings.identity_providers.oidc.authorization_policies.trading-mcp-owner = {
       default_policy = "deny";
       rules = [{ policy = "two_factor"; subject = "user:share"; }];

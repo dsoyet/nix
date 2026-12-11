@@ -6,4 +6,5 @@ rec {
   clientId = "trading-ovh-chatgpt";
   scope = "trading:read";
   previewScope = "trading:preview";
+  orderScopes = [ previewScope "trading:submit" "trading:cancel" ];
 }

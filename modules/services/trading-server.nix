@@ -1,10 +1,10 @@
 { config, lib, pkgs, ... }:
 
 let
-  rev = "de603fa28c7c7bef94caecdb26b46b4875316d4b";
+  rev = "2332d2f23bce808fc76ea08874780cdc22aacabc";
   source = pkgs.fetchzip {
     url = "https://codeload.github.com/dsoyet/trade/tar.gz/${rev}";
-    hash = "sha256-3tO3eDrYGwFBGb9by0GiThpZ/Q6kdWL0iMTrtZlysT0=";
+    hash = "sha256-WGYfjreHsvlKLOX/bnxdJx20vct7fDWYHtZEL8KH0HI=";
     extension = "tar.gz";
   };
 
@@ -12,7 +12,6 @@ let
     inherit name kind;
     enabled = true;
     auto_connect = true;
-    enable_trading = true;
     setting_file = "\${CREDENTIALS_DIRECTORY}/binance.json";
   };
 
@@ -25,21 +24,7 @@ let
     order_rpc = {
       socket = "/run/trading-orders/rpc.sock";
       mcp_user = "trading-mcp";
-      stop_new_orders = true;
       stop_file = "/run/trading-order-stop";
-      revoke_file = "/run/trading-order-revoked";
-      venues.BINANCE_PORTFOLIO_LIVE = {
-        account = "PORTFOLIO_USD";
-        actions = [ "preview" ];
-        symbols = [ "BTCUSDT_SWAP_BINANCE.GLOBAL" ];
-        max_volume = "0.01";
-        max_notional = "1000";
-        per_minute = 2;
-      };
-      venues.IB_LIVE = {
-        account = "IB_PRIMARY";
-        actions = [ "preview" ];
-      };
     };
     market_data = { max_symbols_per_gateway = 16; max_leases = 128; idle_seconds = 30; };
     logging = { level = "INFO"; console = true; };
@@ -55,8 +40,6 @@ let
         kind = "ib";
         enabled = true;
         auto_connect = true;
-        enable_trading = false;
-        ib_market_contracts = [ "EUR-USD-CASH.IDEALPRO" "AAPL-USD-STK.SMART" ];
         setting_file = "\${CREDENTIALS_DIRECTORY}/ib.json";
       }
     ];

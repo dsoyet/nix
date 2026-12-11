@@ -22,7 +22,7 @@
   system.stateVersion = "26.05";
 
   services.trading-mcp-cn = {
-    tradingPolicyFile = "/etc/trading-mcp-cn/venue-native.toml";
+    tradingPolicyFile = "/etc/trading-mcp-cn/trading-owner.toml";
     transactionKeyFile = "/etc/trading-mcp-cn/transaction.key";
   };
 
