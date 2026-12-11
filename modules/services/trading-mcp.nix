@@ -2,15 +2,16 @@
 
 let
   endpoint = import ./trading-mcp-endpoint.nix;
-  rev = "a9191aed399742b9ae4be771be925288640f7d05";
+  rev = "1928740faee3444dc29f55797c45bc620cfc4644";
   source = builtins.fetchTarball {
     url = "https://codeload.github.com/dsoyet/mcp/tar.gz/${rev}";
-    sha256 = "1qkz21wbqvy2x1wkamcfml91ykv44xlf8qys0z2ifddwdhvp7cfj";
+    sha256 = "1j71wy27zpx6xs7a0d8xig7lmbx5s43nac0bzl696pc73brisy7x";
   };
   port = 18865;
   mcpConfig = (pkgs.formats.toml { }).generate "trading-mcp.toml" {
     order_socket = "/run/trading-orders/rpc.sock";
     order_gateway = "BINANCE_PORTFOLIO_LIVE";
+    order_gateways = [ "IB_LIVE" ];
     market_wait_seconds = 4;
     market_stale_seconds = 60;
     server = {

@@ -38,6 +38,8 @@ OVH 可继续用现有 Unix Socket 和 `SO_PEERCRED` 认证本机服务，上海
 
 在生产环境用独立非零客户端仅调用查询。IBKR 返回 1 个账户、1 条来自其他客户端的活动委托、0 条执行，账户、活动委托和成交查询都收到了完成回调。没有证据将该条委托的来源进一步确认为 IBKR Mobile。修复候选使用不绑定订单的 `reqAllOpenOrders`，通过其他客户端的 `permId` 区分外部委托。限价预览接受 DAY 和 GTC。本轮候选不开放 IB 实盘交易操作，不修改现网 OAuth 与审批配置。
 
+候选使用已配置的券商账户，通过 `IB_PRIMARY` 调用预览。首个预加载的美股合约用于测试预览，未配置 IB 静态合约名单、单笔数量或名义金额上限。验证使用 Trading Server `de603fa` 与 Trading MCP `1928740` 的本地提交归档。Trading Server 95 项和 Trading MCP 38 项通过，Ruff、临时 Flake 的 `nix flake check` 及 OVH 系统构建通过。OVH 保持第 23 代。正式服务上的同步恢复、GTC 预览和公网 OAuth 工具调用仍待上线后验证。
+
 ## 来源
 
 - [最初的 OVH 交易 RPC](https://github.com/dsoyet/trade/commit/f517bf7c5ac886db21c08d4f17b0e40baac2ac33) · [OVH 初始预览配置](https://github.com/dsoyet/nix/commit/58f2bc588163a5f73673002baa8b3c66e1948980)

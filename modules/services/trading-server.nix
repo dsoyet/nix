@@ -1,10 +1,10 @@
 { config, lib, pkgs, ... }:
 
 let
-  rev = "9868164e206f12f6489b0b73bad56dc0e0e80983";
+  rev = "de603fa28c7c7bef94caecdb26b46b4875316d4b";
   source = pkgs.fetchzip {
     url = "https://codeload.github.com/dsoyet/trade/tar.gz/${rev}";
-    hash = "sha256-BAiYadNXUboN2haABGpcdQLy/XttKCi6RH3GNp+0NuE=";
+    hash = "sha256-3tO3eDrYGwFBGb9by0GiThpZ/Q6kdWL0iMTrtZlysT0=";
     extension = "tar.gz";
   };
 
@@ -36,6 +36,10 @@ let
         max_notional = "1000";
         per_minute = 2;
       };
+      venues.IB_LIVE = {
+        account = "IB_PRIMARY";
+        actions = [ "preview" ];
+      };
     };
     market_data = { max_symbols_per_gateway = 16; max_leases = 128; idle_seconds = 30; };
     logging = { level = "INFO"; console = true; };
@@ -52,7 +56,7 @@ let
         enabled = true;
         auto_connect = true;
         enable_trading = false;
-        ib_market_contracts = [ "EUR-USD-CASH.IDEALPRO" ];
+        ib_market_contracts = [ "EUR-USD-CASH.IDEALPRO" "AAPL-USD-STK.SMART" ];
         setting_file = "\${CREDENTIALS_DIRECTORY}/ib.json";
       }
     ];
