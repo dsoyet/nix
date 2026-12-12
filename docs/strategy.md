@@ -4,7 +4,7 @@
 
 ## Phase 6A 常驻身份核验
 
-两地独立固定 4c38048。发布包还包含 trade 46f2dfb 的 strategy_identity 模块。Windows 监听端固定兼容版本 0bea967。strategy-peer.timer 每五分钟以独立 systemd 身份完成两次签名挑战，失败时查看 strategy-peer.service 退出码。仅可核对当前交易进程状态。生产 Manager 不挂审批路由，不设置 APPROVAL_ORIGIN，不分发交易凭据。两地保留现有入口和 DNS。严禁把同源子路径当成独立审批来源。
+上海固定 4c38048，新加坡固定 8b6095f。后者在本机监听尚未就绪时最多等待 10 秒，不放宽身份检查。发布包还包含 trade 46f2dfb 的 strategy_identity 模块。Windows 监听端固定兼容版本 0bea967。strategy-peer.timer 每五分钟以独立 systemd 身份完成两次签名挑战，失败时查看 strategy-peer.service 退出码。仅可核对当前交易进程状态。生产 Manager 不挂审批路由，不设置 APPROVAL_ORIGIN，不分发交易凭据。两地保留现有入口和 DNS。严禁把同源子路径当成独立审批来源。
 
 上海通过私网双向 TLS 1.3 连接 Windows StrategyIdentity 服务。现有 TradingServer 无需重启。专属虚拟服务账户只读 Python 运行环境、发布和身份文件，仅日志目录可写。服务绑定私网源地址限制与客户端指纹。Linux 密钥由 root 保管，仅通过 LoadCredential 交给 strategy-peer。OVH 使用 strategy-identity.service 常驻 Unix Socket，专属用户组，双向核对 UID 并验证客户端 PID。均无交易分派器。
 
