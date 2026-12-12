@@ -4,11 +4,11 @@
 
 ## 当前生产通道
 
-两地应用 c979a16，Trading Server e322058。用户在现有 /strategy/ 详情页用原 Authelia 会话确认本次授权。信任 Manager、本人部署的服务器和私网。后端复核范围及运行绑定。普通 RPC 与 MCP 不变。生产 strategy_rpc.execution_enabled=false，确认授权仍不能报撤。启用真实交易须另行明确决定。
+两地应用 b1dab36，Trading Server b64e314。用户在现有 /strategy/ 详情页用原 Authelia 会话确认本次授权。信任 Manager、本人部署的服务器和私网。后端复核范围及运行绑定。普通 RPC 与 MCP 不变。生产 strategy_rpc.execution_enabled=true，gateways 按区域列出现有网关。本人授权后可真实报撤。核对 /strategy/api/capabilities 的 gateways 对象，区分执行开关和当前账户就绪状态。
 
 - OVH 使用 /run/strategy-v1/trading.sock 和 strategy-channel 组。按用户和进程区分 Manager 和运行器。离线构建前将 trade 固定提交用 git archive 完整解包到名为 source 的目录，核对模块 hash 后用 nix-store --add-fixed --recursive sha256 导入。局部构建会替换基底的 trading-server.nix，先核对 dry-activate。依赖锁未变，原 Python 环境复用。
-- 上海只允许 Aliyun 私网主机连接 Windows 私网 TCP 4199，传输无 TLS。保留原 WinSW 运行环境，app 下按提交部署 src，配置目录保留 server.json，使用 server-提交号.json。新增 strategy_rpc，enabled 和 web_review 为 true，audience 为 sha，gateway 跟区域目录一致，host 和 source 分别限制本机及上海私网地址。Windows 防火墙同步限制源、目标和端口。旧 StrategyIdentity 服务已禁用，两个区域不再运行证书探针。
-- 分区切换前记录账户、持仓、活动委托和运行实例，在线备份 SQLite。先验证上一地区再继续。回滚 OVH 用原系统代际 41，上海用 30。Windows 停止 TradingServer 后恢复原 WinSW XML 备份再启动。禁止覆盖当前交易流水。重连后对照网关状态与快照，核对 MCP 逐笔确认、合约目录及租约。QMT 重启后可先用 resolve_contract 解析已知合约。休市快照不能作为实时行情。
+- 上海只允许 Aliyun 私网主机连接 Windows 私网 TCP 4199，传输无 TLS。保留原 WinSW 运行环境，app 下按提交部署 src，配置目录保留 server.json，使用 server-提交号.json。新增 strategy_rpc，enabled 和 web_review 为 true，audience 为 sha，gateways 为本区域 QMT 与 CTP 的名称列表，host 和 source 分别限制本机及上海私网地址。Windows 防火墙同步限制源、目标和端口。旧 StrategyIdentity 服务已禁用，两个区域不再运行证书探针。
+- 分区切换前记录账户、持仓、活动委托和运行实例，在线备份 SQLite。先验证上一地区再继续。回滚 OVH 用原系统代际 42，上海用 31。Windows 停止 TradingServer 后恢复原 WinSW XML 备份再启动。禁止覆盖当前交易流水。重连后对照网关状态与快照，核对 MCP 逐笔确认、合约目录及租约。QMT 重启后可先用 resolve_contract 解析已知合约。休市快照不能作为实时行情。
 
 ## 自定义状态
 
