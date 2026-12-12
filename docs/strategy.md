@@ -1,6 +1,12 @@
 # Strategy Server 只读发布 · 2026-12-13
 
-上海与新加坡分别固定应用 revision 和源树 NAR hash。启用前需要笔记本预置同版本只读包和 Linux 依赖。应用来自 dsoyet/strategy-server，交易客户端只带 dsoyet/trade 的 bootstrap.py 与 client.py。详见该项目 PHASE4A.md。整机构建在笔记本的隔离 Linux builder 中执行，预置已核对的 Git 归档为 name=source 的递归 SHA256 store path。服务器无需访问 GitHub。
+上海与新加坡分别固定应用 revision 和源树 NAR hash。启用前需要笔记本预置同版本只读包和 Linux 依赖。应用来自 dsoyet/strategy-server，交易客户端只带 dsoyet/trade 的 bootstrap.py、client.py 与 strategy_protocol.py。详见该项目 PHASE4A.md。整机构建在笔记本的隔离 Linux builder 中执行，预置已核对的 Git 归档为 name=source 的递归 SHA256 store path。服务器无需访问 GitHub。
+
+## 受限 Web 安装（Phase 5B）
+
+两区独立固定 528decc。策略输入通过 AST 静态检查和只读区域目录核对。检查 strategy-catalog.timer、/run/strategy-discovery/catalog.json 的时间与权限，禁止把账户内容写入日志。Manager 通过 /run/strategy-control/stage 向 inbox 原子移动请求。systemd 的 DirectoryNotEmpty 忽略 .new，首次安装须使用 .create。变更监听路径后重启 strategy-control.path 并核对 Paths。旧只读 CLI 仍保留。
+
+每个实例的可信 ScriptTrader 仅将受限 JSON 接口提供给隔离 Python 子进程。要求 Linux x86-64、Landlock ABI 3 及 seccomp，隔离失败禁止退回直接执行。生产不配置交易授权监听器和交易凭据。身份验收临时端点已撤除。
 
 ## 自定义策略（Phase 4B）
 
