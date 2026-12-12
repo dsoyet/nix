@@ -11,9 +11,13 @@ esac
 root=/var/lib/strategy-releases/$rev
 base=$2
 [[ $base =~ ^/[a-zA-Z0-9./_-]+$ ]]
+if [[ $site == sin ]]; then
+  sed "s|../../secrets/|$base/secrets/|g" trading-server.nix > "$root/trading-server.nix"
+fi
 system=$(nix --offline build --no-link --print-out-paths --impure --expr "
 let
-  old = (builtins.getFlake \"path:$base\").nixosConfigurations.$(hostname);
+  flake = builtins.getFlake \"path:$base\";
+  old = flake.nixosConfigurations.$(hostname);
   mod = import $root/production/module.nix {
     revision = \"$rev\";
     depId = \"b8679893\";
@@ -22,7 +26,10 @@ let
     gateway = \"$gateway\";
     rpcHost = \"$rpc\";
   };
-in (old.extendModules { modules = [ mod ]; }).config.system.build.toplevel")
+in (old.extendModules { modules = [ mod ] ++ (if \"$site\" == \"sin\" then [
+  { disabledModules = [ (flake.outPath + \"/modules/services/trading-server.nix\") ]; }
+  $root/trading-server.nix
+] else []); }).config.system.build.toplevel")
 ln -sfn "$system" "/nix/var/nix/gcroots/strategy-$rev"
 echo "$system"
 "$system/bin/switch-to-configuration" dry-activate

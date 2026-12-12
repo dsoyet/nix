@@ -1,14 +1,14 @@
-# Strategy Server 只读发布 · 2026-12-13
+# Strategy Server 发布 · 2026-12-13
 
 上海与新加坡分别固定应用 revision 和源树 NAR hash。启用前需要笔记本预置同版本只读包和 Linux 依赖。应用来自 dsoyet/strategy-server，交易客户端只带 dsoyet/trade 的 bootstrap.py、client.py 与 strategy_protocol.py。详见该项目 PHASE4A.md。整机构建在笔记本的隔离 Linux builder 中执行，预置已核对的 Git 归档为 name=source 的递归 SHA256 store path。服务器无需访问 GitHub。
 
-## Phase 6A 常驻身份核验
+## 当前生产通道
 
-上海固定 4c38048，新加坡固定 8b6095f。后者在本机监听尚未就绪时最多等待 10 秒，不放宽身份检查。发布包还包含 trade 46f2dfb 的 strategy_identity 模块。Windows 监听端固定兼容版本 0bea967。strategy-peer.timer 每五分钟以独立 systemd 身份完成两次签名挑战，失败时查看 strategy-peer.service 退出码。仅可核对当前交易进程状态。生产 Manager 不挂审批路由，不设置 APPROVAL_ORIGIN，不分发交易凭据。两地保留现有入口和 DNS。严禁把同源子路径当成独立审批来源。
+两地应用 c979a16，Trading Server e322058。用户在现有 /strategy/ 详情页用原 Authelia 会话确认本次授权。信任 Manager、本人部署的服务器和私网。后端复核范围及运行绑定。普通 RPC 与 MCP 不变。生产 strategy_rpc.execution_enabled=false，确认授权仍不能报撤。启用真实交易须另行明确决定。
 
-上海通过私网双向 TLS 1.3 连接 Windows StrategyIdentity 服务。现有 TradingServer 无需重启。专属虚拟服务账户只读 Python 运行环境、发布和身份文件，仅日志目录可写。服务绑定私网源地址限制与客户端指纹。Linux 密钥由 root 保管，仅通过 LoadCredential 交给 strategy-peer。OVH 使用 strategy-identity.service 常驻 Unix Socket，专属用户组，双向核对 UID 并验证客户端 PID。均无交易分派器。
-
-轮换由笔记本使用 Python 3.13 和 cryptography 执行 scripts/strategy-identity.py rotate，依次传入 Windows 与上海 SSH 别名、交易端私网 IP、上海私网 IP、区域网关及现有运行时 Python 绝对路径。首次安装用 install。私钥仅在内存生成，使用 SSH 标准输入写入两端独立版本目录。单次签发 90 天，CA 私钥不持久化，到期前人工轮换整条链。切换时身份检查短暂不可用。先核查 Windows 服务 Running，再启动上海 strategy-peer.service 并检查结果。失败时核对两个版本目录及当前链接，拒绝过期、未知 CA 和指纹不匹配，不回退到明文或旧信任。紧急停用可停止 StrategyIdentity 或 strategy-identity.service，不影响交易服务。生产没有审批和策略执行授权。
+- OVH 使用 /run/strategy-v1/trading.sock 和 strategy-channel 组。按用户和进程区分 Manager 和运行器。离线构建前将 trade 固定提交用 git archive 完整解包到名为 source 的目录，核对模块 hash 后用 nix-store --add-fixed --recursive sha256 导入。局部构建会替换基底的 trading-server.nix，先核对 dry-activate。依赖锁未变，原 Python 环境复用。
+- 上海只允许 Aliyun 私网主机连接 Windows 私网 TCP 4199，传输无 TLS。保留原 WinSW 运行环境，app 下按提交部署 src，配置目录保留 server.json，使用 server-提交号.json。新增 strategy_rpc，enabled 和 web_review 为 true，audience 为 sha，gateway 跟区域目录一致，host 和 source 分别限制本机及上海私网地址。Windows 防火墙同步限制源、目标和端口。旧 StrategyIdentity 服务已禁用，两个区域不再运行证书探针。
+- 分区切换前记录账户、持仓、活动委托和运行实例，在线备份 SQLite。先验证上一地区再继续。回滚 OVH 用原系统代际 41，上海用 30。Windows 停止 TradingServer 后恢复原 WinSW XML 备份再启动。禁止覆盖当前交易流水。重连后对照网关状态与快照，核对 MCP 逐笔确认、合约目录及租约。QMT 重启后可先用 resolve_contract 解析已知合约。休市快照不能作为实时行情。
 
 ## 自定义状态
 

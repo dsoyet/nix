@@ -25,6 +25,10 @@ try {
     $fingerprint = uv run --no-project --python 3.13 python "$PSScriptRoot/strategy-verify.py" $file
     Assert-StrategyCommand
     if ($fingerprint -notmatch "^[0-9a-f]{64}$") {throw "Invalid digest"}
+    if ($Target -eq 'ovh') {
+        scp -q "$PSScriptRoot/../modules/services/trading-server.nix" "ovh:"
+        Assert-StrategyCommand
+    }
     scp -q $file "$PSScriptRoot/strategy-verify.py" "$PSScriptRoot/strategy-build.sh" "${Target}:"
     Assert-StrategyCommand
     ssh $Target "set -e; test -d /var/lib/strategy-deps/b8679893; echo '$hash  $Revision.tgz' | sha256sum -c -; sudo -n mkdir -m 0700 $root; sudo -n tar xzf $Revision.tgz --no-same-owner --no-same-permissions -C $root; sudo -n chmod -R go-w $root; sudo -n chmod 0755 $root"

@@ -12,8 +12,8 @@ in
 {
   imports = [
     (import ../../modules/services/strategy.nix {
-      revision = "8b6095fb4ab8075e39477609fda283669acdc404";
-      hash = "sha256-dvXlGBe7KlNutEQdp/JY4ywltSD2Kq15VPloHqihw8U=";
+      revision = "c979a16dd80eba9d5112b9bfc206a7d533f09e90";
+      hash = "sha256-PAofe56AFRB5I4KqIHgHvvjNU9GYt6GCHDB4QVA/la0=";
       site = "sin.dsoleaf.top";
       gateway = "BINANCE_SPOT_LIVE";
       rpcHost = "127.0.0.1";

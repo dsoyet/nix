@@ -1,10 +1,12 @@
 { config, lib, pkgs, ... }:
 
 let
-  rev = "207ef88d0a7d504a61e0de6a06b7ba4bd482b929";
+  rev = "e3220587ec82701c76bfde3baa2b99fc8704fb41";
+  # Unchanged pyproject.toml and uv.lock. Keep the installed runtime.
+  runtimeRev = "207ef88d0a7d504a61e0de6a06b7ba4bd482b929";
   source = pkgs.fetchzip {
     url = "https://codeload.github.com/dsoyet/trade/tar.gz/${rev}";
-    hash = "sha256-LiqtLQd/BrvRil0s9GBgBs2fzoJq6+/jR6FfyvZZUXA=";
+    hash = "sha256-Gv1AlFzs7qnB3Pis+32YMVpFJXtGxfXWyCm+va32vPM=";
     extension = "tar.gz";
   };
 
@@ -20,6 +22,16 @@ let
     runtime = "/var/lib/trading-server/runtime";
     allow_connections = true;
     allow_trading = true;
+    strategy_rpc = {
+      enabled = true;
+      web_review = true;
+      execution_enabled = false;
+      audience = "sin";
+      gateway = "BINANCE_SPOT_LIVE";
+      manager_user = "strategy-web";
+      socket = "/run/strategy-v1/trading.sock";
+      socket_group = "strategy-channel";
+    };
     trusted_network = false;
     order_rpc = {
       socket = "/run/trading-orders/rpc.sock";
@@ -47,7 +59,7 @@ let
 
   launcher = pkgs.writeShellScript "trading-server-start" ''
     set -eu
-    export UV_PROJECT_ENVIRONMENT="$PWD/venvs/${rev}-${baseNameOf (toString pkgs.python313)}"
+    export UV_PROJECT_ENVIRONMENT="$PWD/venvs/${runtimeRev}-${baseNameOf (toString pkgs.python313)}"
     export UV_CACHE_DIR="$CACHE_DIRECTORY/uv"
     export UV_PYTHON_DOWNLOADS=never
     if [ ! -f "$UV_PROJECT_ENVIRONMENT/.ready" ]; then
@@ -76,6 +88,8 @@ in
   };
 
   users.groups.trading-server = { };
+  users.groups.strategy-channel = {};
+  systemd.tmpfiles.rules = [ "d /run/strategy-v1 0750 trading-server strategy-channel -" ];
   users.users.trading-server = {
     isSystemUser = true;
     group = "trading-server";
@@ -104,6 +118,8 @@ in
       ];
       User = "trading-server";
       Group = "trading-server";
+      SupplementaryGroups = [ "strategy-channel" ];
+      ReadWritePaths = [ "/run/strategy-v1" ];
       StateDirectory = [ "trading-server" "trading-server/venvs" ];
       StateDirectoryMode = "0700";
       RuntimeDirectory = "trading-orders";
