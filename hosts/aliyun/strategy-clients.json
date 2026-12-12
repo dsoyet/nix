@@ -1,0 +1,48 @@
+[
+  {
+    "client_id": "strategy-sha",
+    "client_name": "Strategy Server sha",
+    "public": true,
+    "authorization_policy": "trading-cn-owner",
+    "require_pkce": true,
+    "pkce_challenge_method": "S256",
+    "token_endpoint_auth_method": "none",
+    "redirect_uris": [
+      "https://sha.dsoleaf.top/strategy/callback"
+    ],
+    "scopes": [
+      "openid",
+      "profile"
+    ],
+    "grant_types": [
+      "authorization_code"
+    ],
+    "response_types": [
+      "code"
+    ],
+    "consent_mode": "implicit"
+  },
+  {
+    "client_id": "strategy-sin",
+    "client_name": "Strategy Server sin",
+    "public": true,
+    "authorization_policy": "trading-cn-owner",
+    "require_pkce": true,
+    "pkce_challenge_method": "S256",
+    "token_endpoint_auth_method": "none",
+    "redirect_uris": [
+      "https://sin.dsoleaf.top/strategy/callback"
+    ],
+    "scopes": [
+      "openid",
+      "profile"
+    ],
+    "grant_types": [
+      "authorization_code"
+    ],
+    "response_types": [
+      "code"
+    ],
+    "consent_mode": "implicit"
+  }
+]

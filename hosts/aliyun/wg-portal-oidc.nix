@@ -92,7 +92,7 @@ in
           grant_types = [ "authorization_code" ];
           response_types = [ "code" ];
         }
-      ];
+      ] ++ builtins.fromJSON (builtins.readFile ./strategy-clients.json);
     };
   };
 

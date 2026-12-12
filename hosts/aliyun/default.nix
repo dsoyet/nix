@@ -2,6 +2,13 @@
 
 {
   imports = [
+    (import ../../modules/services/strategy.nix {
+      revision = "9893442ea1fc976c9f0cc7cd62f6e724cab0f207";
+      hash = "sha256-kUO9yXogMXArWlzuV/0e+iR72PG2Y4jWXeLSQOJZeHE=";
+      site = "sha.dsoleaf.top";
+      gateway = "QMT_JUNZHI_LIVE";
+      rpcHost = "172.21.11.246";
+    })
     ../../modules/common/system.nix
     ../../modules/common/secrets.nix
     ./hardware-configuration.nix

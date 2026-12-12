@@ -11,6 +11,13 @@ let
 in
 {
   imports = [
+    (import ../../modules/services/strategy.nix {
+      revision = "9893442ea1fc976c9f0cc7cd62f6e724cab0f207";
+      hash = "sha256-kUO9yXogMXArWlzuV/0e+iR72PG2Y4jWXeLSQOJZeHE=";
+      site = "sin.dsoleaf.top";
+      gateway = "BINANCE_SPOT_LIVE";
+      rpcHost = "127.0.0.1";
+    })
     ../../modules/common/system.nix
     ../../modules/common/secrets.nix
     ../../modules/services/trading-server.nix
