@@ -2,9 +2,17 @@
 
 上海与新加坡分别固定应用 revision 和源树 NAR hash。启用前需要笔记本预置同版本只读包和 Linux 依赖。应用来自 dsoyet/strategy-server，交易客户端只带 dsoyet/trade 的 bootstrap.py、client.py 与 strategy_protocol.py。详见该项目 PHASE4A.md。整机构建在笔记本的隔离 Linux builder 中执行，预置已核对的 Git 归档为 name=source 的递归 SHA256 store path。服务器无需访问 GitHub。
 
+## Phase 6A 常驻身份核验
+
+两地独立固定 4c38048。发布包还包含 trade 46f2dfb 的 strategy_identity 模块。Windows 监听端固定兼容版本 0bea967。strategy-peer.timer 每五分钟以独立 systemd 身份完成两次签名挑战，失败时查看 strategy-peer.service 退出码。仅可核对当前交易进程状态。生产 Manager 不挂审批路由，不设置 APPROVAL_ORIGIN，不分发交易凭据。两地保留现有入口和 DNS。严禁把同源子路径当成独立审批来源。
+
+上海通过私网双向 TLS 1.3 连接 Windows StrategyIdentity 服务。现有 TradingServer 无需重启。专属虚拟服务账户只读 Python 运行环境、发布和身份文件，仅日志目录可写。服务绑定私网源地址限制与客户端指纹。Linux 密钥由 root 保管，仅通过 LoadCredential 交给 strategy-peer。OVH 使用 strategy-identity.service 常驻 Unix Socket，专属用户组，双向核对 UID 并验证客户端 PID。均无交易分派器。
+
+轮换由笔记本使用 Python 3.13 和 cryptography 执行 scripts/strategy-identity.py rotate，依次传入 Windows 与上海 SSH 别名、交易端私网 IP、上海私网 IP、区域网关及现有运行时 Python 绝对路径。首次安装用 install。私钥仅在内存生成，使用 SSH 标准输入写入两端独立版本目录。单次签发 90 天，CA 私钥不持久化，到期前人工轮换整条链。切换时身份检查短暂不可用。先核查 Windows 服务 Running，再启动上海 strategy-peer.service 并检查结果。失败时核对两个版本目录及当前链接，拒绝过期、未知 CA 和指纹不匹配，不回退到明文或旧信任。紧急停用可停止 StrategyIdentity 或 strategy-identity.service，不影响交易服务。生产没有审批和策略执行授权。
+
 ## 自定义状态
 
-两地独立固定 340b03a。实例目录 history.sqlite 由运行器持有，模式 0600。Manager 根据 view.json 的 hasState 标记提供全新启动或显式恢复，无法直接读取状态正文。恢复请求绑定当前安装，受限控制服务在 /run/strategy-start 为本次 systemd 启动短暂传递安装标识。升级保留 StateDirectory 和 /etc/strategy 下的安装，不要将运行数据打入发布包。交易开关保持关闭。
+自 340b03a 起。实例目录 history.sqlite 由运行器持有，模式 0600。Manager 根据 view.json 的 hasState 标记提供全新启动或显式恢复，无法直接读取状态正文。恢复请求绑定当前安装，受限控制服务在 /run/strategy-start 为本次 systemd 启动短暂传递安装标识。升级保留 StateDirectory 和 /etc/strategy 下的安装，不要将运行数据打入发布包。交易开关保持关闭。
 
 ## 行情与定时唤醒
 
