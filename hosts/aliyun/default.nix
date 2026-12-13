@@ -3,8 +3,8 @@
 {
   imports = [
     (import ../../modules/services/strategy.nix {
-      revision = "9900d01d1d1184270d8845be9a6124ad08a10951";
-      hash = "sha256-0I0DMlmK/lhOEnvtVsR4nyiUgGor5flQdFRJBCn9o7w=";
+      revision = "a80a454e5238c8e9f04f69f3d648cbce1e06417d";
+      hash = "sha256-enINDi1J3fZHpPZ7f11GS9mcrpdyVNTffCr7KCw+Uos=";
       site = "sha.dsoleaf.top";
       gateway = "QMT_JUNZHI_LIVE";
       rpcHost = "172.21.11.246";
