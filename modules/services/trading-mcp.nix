@@ -2,10 +2,10 @@
 
 let
   endpoint = import ./trading-mcp-endpoint.nix;
-  rev = "66c8c86d284e1c4d04bcab98084cf85f599e43d5";
+  rev = "b8d5b6c51ebca3ed125d2532752188efd5f496b5";
   source = builtins.fetchTarball {
     url = "https://codeload.github.com/dsoyet/mcp/tar.gz/${rev}";
-    sha256 = "1dsyjj5v8k90wqjflkvfwfsvvkblvqdzsq58lfn1xkv44n0adcjx";
+    sha256 = "sha256-B0Q+MddC2xmGUuSbJjMvOya35zT6zt391Y9IKDni9Z8=";
   };
   port = 18865;
   mcpConfig = (pkgs.formats.toml { }).generate "trading-mcp.toml" {
