@@ -35,7 +35,7 @@ let
     pathsToLink = [ "/${site}" ];
   };
   libraries = lib.makeLibraryPath (with pkgs; [
-    stdenv.cc.cc.lib glib libglvnd zlib fontconfig freetype libx11 libxkbcommon dbus
+    stdenv.cc.cc.lib glib libglvnd zlib zstd fontconfig freetype libx11 libxkbcommon dbus
   ]);
   application = { name, source, subdir, module, manifest, lockHash }:
     let
