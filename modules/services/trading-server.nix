@@ -1,12 +1,12 @@
 { config, lib, pkgs, ... }:
 
 let
-  rev = "b64e314eea2a1faa7bf2e4d305f6cbd321afac1b";
+  rev = "f9aa43770036d07eb88b1ab5d8a03499407d5659";
   # Unchanged pyproject.toml and uv.lock. Keep the installed runtime.
   runtimeRev = "207ef88d0a7d504a61e0de6a06b7ba4bd482b929";
   source = pkgs.fetchzip {
     url = "https://codeload.github.com/dsoyet/trade/tar.gz/${rev}";
-    hash = "sha256-gALeurBMGxLVjqtIQJ8YODr5N09i6Mkg77oBq3sC1c0=";
+    hash = "sha256-NxRTtRpXDIfHG+m3mk6ZtJlX6ZsuJj49KVxkuREoUu8=";
     extension = "tar.gz";
   };
 
@@ -23,12 +23,6 @@ let
     allow_connections = true;
     allow_trading = true;
     strategy_rpc = {
-      enabled = true;
-      web_review = true;
-      execution_enabled = true;
-      audience = "sin";
-      gateways = [ "BINANCE_SPOT_LIVE" "BINANCE_PORTFOLIO_LIVE" "IB_LIVE" ];
-      manager_user = "strategy-web";
       socket = "/run/strategy-v1/trading.sock";
       socket_group = "strategy-channel";
     };

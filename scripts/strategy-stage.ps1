@@ -26,7 +26,7 @@ try {
     Assert-StrategyCommand
     if ($fingerprint -notmatch "^[0-9a-f]{64}$") {throw "Invalid digest"}
     if ($Target -eq 'ovh') {
-        scp -q "$PSScriptRoot/../modules/services/trading-server.nix" "ovh:"
+        scp -q "$PSScriptRoot/../modules/services/trading-server.nix" "$PSScriptRoot/../modules/services/trading-mcp.nix" "$PSScriptRoot/../modules/services/trading-mcp-endpoint.nix" "ovh:"
         Assert-StrategyCommand
     }
     scp -q $file "$PSScriptRoot/strategy-verify.py" "$PSScriptRoot/strategy-build.sh" "${Target}:"

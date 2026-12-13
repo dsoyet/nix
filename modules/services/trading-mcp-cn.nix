@@ -5,8 +5,8 @@ let
   cfg = config.services.trading-mcp-cn;
   trading = cfg.tradingPolicyFile != null;
   source = builtins.fetchTarball {
-    url = "https://codeload.github.com/dsoyet/mcp/tar.gz/b8d5b6c51ebca3ed125d2532752188efd5f496b5";
-    sha256 = "sha256-B0Q+MddC2xmGUuSbJjMvOya35zT6zt391Y9IKDni9Z8=";
+    url = "https://codeload.github.com/dsoyet/mcp/tar.gz/032e5ebc17adb52f99b063954c6cd4d731189f7a";
+    sha256 = "sha256-uxM9GbCnaw7NRHxC3exfxb0hVEEJxz1U01KwJ6/VXIQ=";
   };
   port = 18865;
   metadata = builtins.toJSON {
