@@ -45,7 +45,7 @@ let
   };
 in
 {
-  imports = [ "${source}/deploy/nixos/trading-mcp.nix" ];
+  imports = [ "${source}/deploy/nixos/trading-mcp.nix" (import ./trading-mcp-package.nix source) ];
 
   services.trading-mcp = {
     enable = true;

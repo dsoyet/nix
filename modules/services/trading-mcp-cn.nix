@@ -46,7 +46,7 @@ let
   };
 in
 {
-  imports = [ "${source}/deploy/nixos/trading-mcp.nix" ];
+  imports = [ "${source}/deploy/nixos/trading-mcp.nix" (import ./trading-mcp-package.nix source) ];
   options.services.trading-mcp-cn.tradingPolicyFile = lib.mkOption {
     type = lib.types.nullOr lib.types.str;
     default = null;

@@ -2,8 +2,6 @@
 
 let
   rev = "f9aa43770036d07eb88b1ab5d8a03499407d5659";
-  # Unchanged pyproject.toml and uv.lock. Keep the installed runtime.
-  runtimeRev = "207ef88d0a7d504a61e0de6a06b7ba4bd482b929";
   source = pkgs.fetchzip {
     url = "https://codeload.github.com/dsoyet/trade/tar.gz/${rev}";
     hash = "sha256-NxRTtRpXDIfHG+m3mk6ZtJlX6ZsuJj49KVxkuREoUu8=";
@@ -51,20 +49,14 @@ let
     ];
   });
 
-  launcher = pkgs.writeShellScript "trading-server-start" ''
-    set -eu
-    export UV_PROJECT_ENVIRONMENT="$PWD/venvs/${runtimeRev}-${baseNameOf (toString pkgs.python313)}"
-    export UV_CACHE_DIR="$CACHE_DIRECTORY/uv"
-    export UV_PYTHON_DOWNLOADS=never
-    if [ ! -f "$UV_PROJECT_ENVIRONMENT/.ready" ]; then
-      ${lib.getExe pkgs.uv} sync --project ${source} --frozen --no-dev \
-        --extra binance --extra ib --no-install-project --no-build \
-        --python ${lib.getExe pkgs.python313}
-      touch "$UV_PROJECT_ENVIRONMENT/.ready"
-    fi
-    export PYTHONPATH=${source}/src
-    exec "$UV_PROJECT_ENVIRONMENT/bin/python" -m trading_server.cli run --config ${configFile}
-  '';
+  package = (import ../../packages/python-locked { inherit pkgs; }).application {
+    name = "trading-server";
+    inherit source;
+    subdir = "src";
+    module = "trading_server.cli";
+    manifest = ../../packages/python-locked/server.json;
+    lockHash = "cbec3244584f0a07d5b955a47ae1e6d046250562404971ee45a540abd331506a";
+  };
 in
 {
   sops.secrets.trading-server-binance = {
@@ -95,17 +87,9 @@ in
     wants = [ "network-online.target" ];
     after = [ "network-online.target" "podman-ib-gateway.service" ];
 
-    environment = {
-      PYTHONDONTWRITEBYTECODE = "1";
-      LD_LIBRARY_PATH = lib.makeLibraryPath (with pkgs; [
-        stdenv.cc.cc.lib glib libglvnd zlib
-        fontconfig freetype libx11 libxkbcommon dbus
-      ]);
-    };
-
     serviceConfig = {
       Type = "exec";
-      ExecStart = launcher;
+      ExecStart = "${package}/bin/trading-server run --config ${configFile}";
       LoadCredential = [
         "binance.json:${config.sops.secrets.trading-server-binance.path}"
         "ib.json:${config.sops.secrets.trading-server-ib.path}"
@@ -114,14 +98,10 @@ in
       Group = "trading-server";
       SupplementaryGroups = [ "strategy-channel" ];
       ReadWritePaths = [ "/run/strategy-v1" ];
-      StateDirectory = [ "trading-server" "trading-server/venvs" ];
+      StateDirectory = "trading-server";
       StateDirectoryMode = "0700";
       RuntimeDirectory = "trading-orders";
       RuntimeDirectoryMode = "0750";
-      # systemd mounts the state directory noexec by default.
-      ExecPaths = [ "/var/lib/trading-server/venvs" ];
-      CacheDirectory = "trading-server";
-      CacheDirectoryMode = "0700";
       WorkingDirectory = "/var/lib/trading-server";
       UMask = "0077";
       NoNewPrivileges = true;
