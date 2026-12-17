@@ -2,11 +2,7 @@
 
 let
   endpoint = import ./trading-mcp-endpoint.nix;
-  rev = "032e5ebc17adb52f99b063954c6cd4d731189f7a";
-  source = builtins.fetchTarball {
-    url = "https://codeload.github.com/dsoyet/mcp/tar.gz/${rev}";
-    sha256 = "sha256-uxM9GbCnaw7NRHxC3exfxb0hVEEJxz1U01KwJ6/VXIQ=";
-  };
+  source = import ./trading-mcp-source.nix;
   port = 18865;
   mcpConfig = (pkgs.formats.toml { }).generate "trading-mcp.toml" {
     order_socket = "/run/trading-orders/rpc.sock";

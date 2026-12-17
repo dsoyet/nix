@@ -4,10 +4,7 @@ let
   endpoint = import ./trading-mcp-cn-endpoint.nix;
   cfg = config.services.trading-mcp-cn;
   trading = cfg.tradingPolicyFile != null;
-  source = builtins.fetchTarball {
-    url = "https://codeload.github.com/dsoyet/mcp/tar.gz/032e5ebc17adb52f99b063954c6cd4d731189f7a";
-    sha256 = "sha256-uxM9GbCnaw7NRHxC3exfxb0hVEEJxz1U01KwJ6/VXIQ=";
-  };
+  source = import ./trading-mcp-source.nix;
   port = 18865;
   metadata = builtins.toJSON {
     inherit (endpoint) resource;
